@@ -355,6 +355,24 @@ async function hasProofColumn(p) {
   }
 }
 
+let productImgColReady = null;
+async function hasProductImageColumn(p) {
+  if (productImgColReady !== null) return productImgColReady;
+  try {
+    const [cols] = await p.query("SHOW COLUMNS FROM products LIKE 'image_url'");
+    if (cols.length > 0) {
+      productImgColReady = true;
+      return true;
+    }
+    await p.query('ALTER TABLE products ADD COLUMN image_url MEDIUMTEXT NULL');
+    productImgColReady = true;
+    return true;
+  } catch {
+    productImgColReady = false;
+    return false;
+  }
+}
+
 // --- data ---
 async function currentUser(id) {
   if (!id) return null;
@@ -439,8 +457,10 @@ async function state(user) {
   const [settingRows] = await p.query(
     "SELECT setting_value FROM settings WHERE setting_key = 'whatsapp_toko'",
   );
+  const withProductImg = await hasProductImageColumn(p);
+  const imgExpr = withProductImg ? ', image_url AS img' : '';
   const [products] = await p.query(
-    'SELECT id, name, price, category AS cat, description AS `desc` FROM products WHERE is_active = 1 ORDER BY id',
+    `SELECT id, name, price, category AS cat, description AS \`desc\`${imgExpr} FROM products WHERE is_active = 1 ORDER BY id`,
   );
   const withProof = await hasProofColumn(p);
   const proofExpr = withProof ? ', o.payment_proof AS proof' : '';
@@ -902,6 +922,7 @@ module.exports = async function handler(req, res) {
       const price = toInt(data.price);
       if (!price || price < 1) fail(422, 'Harga menu tidak valid.');
       const desc = String(data.desc ?? '').trim();
+      const image = validateProof(data.image);
 
       const p = await getPool();
       if (!p) {
@@ -911,15 +932,24 @@ module.exports = async function handler(req, res) {
           price,
           cat: category,
           desc,
+          img: image,
           is_active: 1,
         });
         return send(res, 201, { ok: true });
       }
 
-      await p.execute(
-        'INSERT INTO products (name, price, category, description) VALUES (?, ?, ?, ?)',
-        [name, price, category, desc],
-      );
+      const withProductImg = await hasProductImageColumn(p);
+      if (withProductImg) {
+        await p.execute(
+          'INSERT INTO products (name, price, category, description, image_url) VALUES (?, ?, ?, ?, ?)',
+          [name, price, category, desc, image],
+        );
+      } else {
+        await p.execute(
+          'INSERT INTO products (name, price, category, description) VALUES (?, ?, ?, ?)',
+          [name, price, category, desc],
+        );
+      }
       return send(res, 201, { ok: true });
     }
 

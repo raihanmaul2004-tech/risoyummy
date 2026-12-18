@@ -1,6 +1,7 @@
-// Fitur admin: atur menu (satuan & paketan) dan pengaturan toko
+// Fitur admin: atur menu (satuan & paketan + foto produk) dan pengaturan toko
 let delId = null;
 let menuKind = "satuan"; // "satuan" | "paket"
+let menuImgDataUrl = "";
 
 VIEWS.menu = function () {
   const isPkg = menuKind === "paket";
@@ -10,12 +11,12 @@ VIEWS.menu = function () {
 
   return (
     `<div class=page-head><h1>Atur menu & toko</h1><p class=mu>Kelola daftar menu satuan atau paketan, nomor WhatsApp konfirmasi, dan akun admin.</p></div>` +
-    `<form class=card data-f=addProduct><h3>Tambah menu baru</h3><div class=period-tabs role=group aria-label="Jenis menu" style="margin:10px 0 12px"><button type=button class="${!isPkg ? "on" : ""}" aria-pressed="${!isPkg}" data-a=setMenuKind data-k=satuan>Satuan (per pcs)</button><button type=button class="${isPkg ? "on" : ""}" aria-pressed="${isPkg}" data-a=setMenuKind data-k=paket>Paketan (isi banyak)</button></div>${formFields}<label for=m-desc>Deskripsi singkat</label><textarea id=m-desc name=desc rows=2 placeholder="${isPkg ? "Contoh: Isi 10 pcs hangat, cocok untuk arisan atau kumpul keluarga." : "Contoh: Risol crispy isi smoked beef, telur, dan saus mayones."}"></textarea><button class=btn style="margin-top:14px">${isPkg ? "Tambah menu paket" : "Tambah menu satuan"}</button></form>` +
+    `<form class=card data-f=addProduct><h3>Tambah menu baru</h3><div class=period-tabs role=group aria-label="Jenis menu" style="margin:10px 0 12px"><button type=button class="${!isPkg ? "on" : ""}" aria-pressed="${!isPkg}" data-a=setMenuKind data-k=satuan>Satuan (per pcs)</button><button type=button class="${isPkg ? "on" : ""}" aria-pressed="${isPkg}" data-a=setMenuKind data-k=paket>Paketan (isi banyak)</button></div>${formFields}<label for=m-desc>Deskripsi singkat</label><textarea id=m-desc name=desc rows=2 placeholder="${isPkg ? "Contoh: Isi 10 pcs hangat, cocok untuk arisan atau kumpul keluarga." : "Contoh: Risol crispy isi smoked beef, telur, dan saus mayones."}"></textarea><label for=m-img>Foto produk (opsional)</label><input id=m-img type=file name=image accept="image/*"><div id=m-img-preview class=proof-preview ${menuImgDataUrl ? "" : "hidden"}><img src="${menuImgDataUrl ? esc(menuImgDataUrl) : ""}" alt="Preview foto produk"></div><button class=btn style="margin-top:14px">${isPkg ? "Tambah menu paket" : "Tambah menu satuan"}</button></form>` +
     `<div class=section-head><h2>Menu saat ini</h2><small>${db.products.length} menu</small></div>` +
     (db.products
       .map(
         (p) =>
-          `<div class=card><div class=rowb><div><b>${esc(p.name)}</b><br><span class=mu>${rp(p.price)} · ${esc(p.cat)}</span></div>${delId === p.id ? `<div class=btn-row><button type=button class="btn dn sm" data-a=del data-id=${p.id}>Ya, hapus</button><button type=button class="btn sec sm" data-a=no>Batal</button></div>` : `<button type=button class="btn dn sm" data-a=askdel data-id=${p.id}>Hapus</button>`}</div></div>`,
+          `<div class=card><div class=rowb style="align-items:center"><div class=menu-item><img class=menu-thumb src="${esc(productImage(p))}" alt="${esc(p.name)}" width=52 height=52 loading=lazy><div><b>${esc(p.name)}</b><br><span class=mu>${rp(p.price)} · ${esc(p.cat)}</span></div></div>${delId === p.id ? `<div class=btn-row><button type=button class="btn dn sm" data-a=del data-id=${p.id}>Ya, hapus</button><button type=button class="btn sec sm" data-a=no>Batal</button></div>` : `<button type=button class="btn dn sm" data-a=askdel data-id=${p.id}>Hapus</button>`}</div></div>`,
       )
       .join("") || empty("Menu masih kosong.")) +
     `<div class=section-head><h2>Pengaturan toko</h2></div>` +
@@ -34,12 +35,15 @@ forms.addProduct = async function (f) {
     const pcs = Math.max(2, +f.packPcs || 10);
     if (!/\bpcs\b/i.test(name)) name = `${name} (${pcs} pcs)`;
   }
+  const image = menuImgDataUrl || (f.image && f.image.size ? await readImageAsDataUrl(f.image, 800) : null);
   await apiRequest("product-create", {
     name,
     price: +f.price,
     cat,
     desc: f.desc.trim(),
+    image,
   });
+  menuImgDataUrl = "";
   await refreshData();
   render();
   toast(menuKind === "paket" ? "Menu paket ditambahkan." : "Menu ditambahkan.");
@@ -76,3 +80,30 @@ acts.del = async function (d) {
   render();
   toast("Menu dihapus.");
 };
+
+document.addEventListener("change", (e) => {
+  if (e.target && e.target.id === "m-img" && $("#m-img-preview")) {
+    const file = e.target.files && e.target.files[0];
+    const box = $("#m-img-preview");
+    const img = box.querySelector("img");
+    if (!file) {
+      menuImgDataUrl = "";
+      box.hidden = true;
+      img.removeAttribute("src");
+      return;
+    }
+    readImageAsDataUrl(file, 800)
+      .then((dataUrl) => {
+        menuImgDataUrl = dataUrl;
+        img.src = dataUrl;
+        box.hidden = false;
+      })
+      .catch((error) => {
+        menuImgDataUrl = "";
+        e.target.value = "";
+        box.hidden = true;
+        img.removeAttribute("src");
+        toast(error.message);
+      });
+  }
+});

@@ -516,6 +516,21 @@ input[type="file"] {
   background: var(--wnb);
   color: var(--wn);
 }
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.menu-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #edeae1;
+  border: 1px solid var(--ln);
+}
 .product-card {
   display: flex;
   flex-direction: column;

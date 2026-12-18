@@ -17,6 +17,7 @@ const isPackage = (p) => /paket/i.test(`${p.cat || ""} ${p.name || ""}`);
 const unitOf = (p) => (isPackage(p) ? "paket" : "pcs");
 
 function productImage(p) {
+  if (p && p.img) return p.img;
   const label = `${p.name} ${p.cat}`.toLowerCase();
   if (label.includes("dadar")) return "src/assets/images/dadar_gulung_photo_1797575985849.jpg";
   if (label.includes("onde")) return "src/assets/images/onde_onde_photo_1797575986389.jpg";
@@ -41,41 +42,6 @@ function getCartTotals(items) {
   const dp = calcDp(total);
   const due = payType === "full" ? total : dp;
   return { qty, total, dp, due };
-}
-
-function readImageAsDataUrl(file) {
-  return new Promise((resolve, reject) => {
-    if (!file || !file.size) {
-      reject(new Error("Silakan unggah bukti pembayaran terlebih dahulu."));
-      return;
-    }
-    if (!/^image\//i.test(file.type)) {
-      reject(new Error("Bukti pembayaran harus berupa file gambar."));
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      reject(new Error("Ukuran foto maksimal 5 MB."));
-      return;
-    }
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Gagal membaca file gambar."));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => resolve(String(reader.result));
-      img.onload = () => {
-        const maxW = 900;
-        const scale = img.width > maxW ? maxW / img.width : 1;
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.82));
-      };
-      img.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
-  });
 }
 
 VIEWS.katalog = function () {
