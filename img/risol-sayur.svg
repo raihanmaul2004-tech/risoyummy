@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title">
+  <title id="title">Ilustrasi risol sayur</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#edf2e8"/><stop offset="1" stop-color="#e9e5d8"/></linearGradient>
+    <linearGradient id="plate" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e8ebe5"/></linearGradient>
+    <linearGradient id="crust" x2=".15" y2="1"><stop stop-color="#f4c970"/><stop offset=".5" stop-color="#db9746"/><stop offset="1" stop-color="#b66d32"/></linearGradient>
+    <filter id="shadow" x="-.3" y="-.4" width="1.7" height="1.9"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <rect width="1200" height="720" fill="url(#bg)"/>
+  <circle cx="1040" cy="630" r="210" fill="#fff" opacity=".24"/>
+  <ellipse cx="602" cy="402" rx="440" ry="250" fill="#51452d" opacity=".19" filter="url(#shadow)"/>
+  <ellipse cx="600" cy="370" rx="440" ry="250" fill="url(#plate)"/>
+  <ellipse cx="600" cy="370" rx="400" ry="214" fill="none" stroke="#d7ddd5" stroke-width="8"/>
+  <g transform="rotate(-21 570 350)">
+    <rect x="352" y="236" width="530" height="170" rx="85" fill="url(#crust)" stroke="#b87537" stroke-width="7"/>
+    <path d="M395 276c101-38 250-39 390-4" fill="none" stroke="#ffe0a0" stroke-width="18" stroke-linecap="round" opacity=".5"/>
+    <g fill="#f8d58a"><circle cx="465" cy="350" r="7"/><circle cx="550" cy="308" r="6"/><circle cx="640" cy="365" r="8"/><circle cx="731" cy="313" r="6"/><circle cx="811" cy="356" r="7"/></g>
+  </g>
+  <g transform="rotate(16 610 432)">
+    <rect x="419" y="383" width="335" height="145" rx="72" fill="url(#crust)" stroke="#a9612c" stroke-width="8"/>
+    <ellipse cx="744" cy="455" rx="58" ry="71" fill="#c9823c" stroke="#9e592b" stroke-width="8"/>
+    <ellipse cx="748" cy="455" rx="43" ry="55" fill="#f4e4bf"/>
+    <path d="M718 431c18-14 41-13 58 2M718 457c21-11 44-7 62 8M731 484c14-7 27-5 39 5" fill="none" stroke="#ddc891" stroke-width="8" stroke-linecap="round"/>
+    <g fill="#659354"><circle cx="735" cy="440" r="8"/><circle cx="763" cy="468" r="8"/><circle cx="735" cy="483" r="7"/><circle cx="753" cy="489" r="5"/></g>
+    <g fill="#e6913b"><circle cx="759" cy="433" r="7"/><circle cx="728" cy="465" r="6"/></g>
+    <path d="M456 404c80-22 158-15 223 12" fill="none" stroke="#ffe0a0" stroke-width="13" stroke-linecap="round" opacity=".43"/>
+  </g>
+  <g fill="#698d60"><path d="M235 463c41-57 83-64 123-53-20 47-56 70-123 53Z"/><path d="M891 257c46-45 87-45 122-26-26 40-64 56-122 26Z"/><path d="M904 508c32-44 66-50 99-39-15 36-45 55-99 39Z"/></g>
+  <g fill="#e0a44c"><circle cx="282" cy="326" r="8"/><circle cx="936" cy="390" r="7"/><circle cx="334" cy="510" r="7"/></g>
+</svg>

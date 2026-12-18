@@ -1,0 +1,8 @@
+{
+  "name": "Risol Yummy",
+  "description": "Risol buatan rumah. Pesan lewat HP, pantau lewat web.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

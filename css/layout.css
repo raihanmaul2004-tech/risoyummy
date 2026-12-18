@@ -1,0 +1,148 @@
+.top {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 20;
+  background: var(--sf);
+  color: var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  min-height: 64px;
+  border-bottom: 1px solid var(--ln);
+}
+.brand {
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--pri);
+}
+.top .who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.top small {
+  color: var(--mu);
+  font-weight: 700;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.top .btn.sm {
+  background: #edf2ee;
+  color: var(--pri);
+}
+@media (max-width: 420px) {
+  .top {
+    padding: 10px 14px;
+  }
+  .top .who {
+    gap: 8px;
+  }
+  .top small {
+    font-size: 13px;
+    max-width: 125px;
+  }
+}
+main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 22px 20px;
+}
+.nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  background: var(--sf);
+  border-top: 1px solid var(--ln);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  z-index: 20;
+}
+.nav a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 4px;
+  color: var(--mu);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 12px;
+  position: relative;
+}
+.nav a span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  line-height: 1;
+}
+.nav a span svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+.nav a.on {
+  color: var(--ac);
+}
+.nav a.on::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 25%;
+  right: 25%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--gd);
+}
+@media (min-width: 900px) {
+  body.in {
+    padding: 0 0 0 220px;
+  }
+  .top {
+    margin-left: -220px;
+    padding: 12px 28px;
+  }
+  .nav {
+    top: 64px;
+    right: auto;
+    bottom: 0;
+    width: 220px;
+    flex-direction: column;
+    border-top: 0;
+    border-right: 1px solid var(--ln);
+    padding: 16px 12px;
+    gap: 4px;
+    justify-content: flex-start;
+  }
+  .nav a {
+    flex: none;
+    flex-direction: row;
+    gap: 12px;
+    font-size: 16px;
+    padding: 12px 14px;
+    border-radius: 12px;
+  }
+  .nav a span {
+    width: 28px;
+    text-align: center;
+  }
+  .nav a.on {
+    background: var(--okb);
+  }
+  .nav a.on::before {
+    left: 0;
+    right: auto;
+    top: 25%;
+    bottom: 25%;
+    width: 4px;
+    height: auto;
+    border-radius: 0 4px 4px 0;
+  }
+}

@@ -1,0 +1,12 @@
+.env
+.env.example
+database.sql
+.git
+.gitignore
+DEPLOY.md
+*.log
+node_modules/
+.vercelignore
+.vercel
+DEPLOY-VERCEL.md
+dev-server.cjs

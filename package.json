@@ -1,0 +1,19 @@
+{
+  "name": "risol-yummy-app",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "node dev-server.cjs",
+    "start": "node dev-server.cjs",
+    "build": "node --check dev-server.cjs && node --check api/index.js",
+    "lint": "node --check dev-server.cjs && node --check api/index.js && node --check js/main.js"
+  },
+  "dependencies": {
+    "bcryptjs": "2.4.3",
+    "firebase-admin": "^14.5.1",
+    "mysql2": "^3.11.5"
+  }
+}

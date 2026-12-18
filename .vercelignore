@@ -1,0 +1,21 @@
+# Jangan pernah upload file ini ke Vercel sebagai file statis.
+# database.sql = dump lengkap berisi hash password semua user.
+database.sql
+
+# PHP tidak dieksekusi Vercel. Kalau file ini ikut terupload, Vercel
+# menyajikannya sebagai teks mentah dan rewrite ke /api tidak pernah kena.
+api/index.php
+api/config.php
+
+# Berkas khusus Docker / lokal
+Dockerfile
+docker-compose.yml
+.dockerignore
+dev-server.cjs
+
+# Dokumen & konfigurasi
+.env
+.env.example
+.htaccess
+DEPLOY.md
+DEPLOY-VERCEL.md

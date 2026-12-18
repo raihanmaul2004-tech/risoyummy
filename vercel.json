@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    { "source": "/api/index.php", "destination": "/api" }
+  ],
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 10
+    }
+  }
+}
