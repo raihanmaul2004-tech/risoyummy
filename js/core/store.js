@@ -21,7 +21,7 @@ async function apiRequest(action, data) {
   try {
     result = await response.json();
   } catch (error) {
-    throw new Error("Respons server tidak valid. Pastikan web dibuka melalui XAMPP.");
+    throw new Error("Respons server tidak valid. Pastikan server berjalan lalu muat ulang halaman.");
   }
   if (!response.ok) throw new Error(result.error || "Permintaan gagal.");
   return result;

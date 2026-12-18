@@ -79,15 +79,18 @@ VIEWS.katalog = function () {
   const items = getCartItems();
   const totals = getCartTotals(items);
   return (
-    `<section class=catalog-hero><span class=eyebrow>Risol Yummy · fresh every day</span><h2>Jajanan hangat, dibuat dengan bahan pilihan.</h2><p class=mu>Pilih beberapa menu favoritmu ke keranjang, tentukan jadwal ambil, lalu selesaikan pembayaran.</p></section><section class=order-guide aria-label="Panduan pemesanan"><h3>Cara pesan, gampang kok</h3><div class=guide-steps><div class=guide-step><span class=guide-number>01</span><div><b>Tambah ke keranjang</b><p>Pilih satu atau beberapa menu favorit beserta jumlahnya.</p></div></div><div class=guide-step><span class=guide-number>02</span><div><b>Pilih Lunas atau DP</b><p>Tentukan tanggal ambil dan pilih bayar DP 20% atau langsung Lunas.</p></div></div><div class=guide-step><span class=guide-number>03</span><div><b>Unggah bukti bayar</b><p>Transfer BCA atau scan QRIS, lalu unggah bukti bayar saat checkout.</p></div></div></div></section><section aria-labelledby=catalog-title${items.length ? ' style="padding-bottom:84px"' : ""}><div class=rowb><div><span class=eyebrow>Pilihan hari ini</span><h2 id=catalog-title>Pilih menu favoritmu</h2></div></div><div class=product-grid>` +
+    `<section class=catalog-hero><h1>Jajanan rumahan hangat, dibuat sesuai pesanan.</h1><p class=mu>Pilih menu ke keranjang, tentukan tanggal ambil, lalu bayar DP 20% atau lunas lewat BCA atau QRIS.</p></section>` +
+    `<section class=order-guide aria-label="Alur pemesanan"><div class=guide-step><span class=guide-number>1</span><div><b>Pilih menu</b><p>Masukkan satu atau beberapa menu ke keranjang.</p></div></div><div class=guide-step><span class=guide-number>2</span><div><b>Atur jadwal & bayar</b><p>Tentukan tanggal ambil dan pilih DP 20% atau Lunas.</p></div></div><div class=guide-step><span class=guide-number>3</span><div><b>Unggah bukti</b><p>Kirim bukti transfer BCA atau QRIS, lalu pantau di Pesanan saya.</p></div></div></section>` +
+    `<section aria-labelledby=catalog-title${items.length ? ' style="padding-bottom:84px"' : ""}><div class=section-head><h2 id=catalog-title>Menu hari ini</h2><small>${db.products.length} pilihan</small></div><div class=product-grid>` +
     (db.products
-      .map((p) => {
+      .map((p, idx) => {
         const qty = Number(cart[p.id] || 0);
+        const imgAttrs = idx < 2 ? 'fetchpriority="high"' : 'loading="lazy"';
         const ctrl =
           qty > 0
             ? `<div class=cart-qty><button type=button class="btn sec sm" data-a=cartDec data-id=${p.id} aria-label="Kurangi ${esc(p.name)}">−</button><span>${qty}</span><button type=button class="btn sm" data-a=cartInc data-id=${p.id} aria-label="Tambah ${esc(p.name)}">+</button></div>`
             : `<button type=button class=btn data-a=cartAdd data-id=${p.id}>+ Keranjang</button>`;
-        return `<article class="card product-card"><div class=product-photo><img src="${productImage(p)}" alt="Foto ${esc(p.name)}" loading=lazy referrerpolicy="no-referrer"><span class=badge>${esc(p.cat)}</span></div><div class=product-info><h3>${esc(p.name)}</h3><p class=mu>${esc(p.desc)}</p><div class=product-buy><b class=price>${rp(p.price)}</b>${ctrl}</div></div></article>`;
+        return `<article class="card product-card"><div class=product-photo><img src="${productImage(p)}" alt="${esc(p.name)}" width=400 height=250 ${imgAttrs} referrerpolicy="no-referrer"><span class=badge>${esc(p.cat)}</span></div><div class=product-info><h3>${esc(p.name)}</h3><p class=mu>${esc(p.desc)}</p><div class=product-buy><b class=price>${rp(p.price)}</b>${ctrl}</div></div></article>`;
       })
       .join("") || empty("Menu belum tersedia.")) +
     `</div></section>` +
@@ -98,26 +101,27 @@ VIEWS.katalog = function () {
 
 function cartBar(items, totals) {
   if (!items.length) return "";
-  return `<div class=cart-bar><div><b>${items.length} menu · ${totals.qty} pcs</b><small>Total ${rp(totals.total)}</small></div><button type=button class="btn gd" data-a=openCart>Checkout</button></div>`;
+  return `<div class=cart-bar role=region aria-label="Ringkasan keranjang"><div><b>${items.length} menu · ${totals.qty} pcs</b><small>Total ${rp(totals.total)}</small></div><button type=button class="btn gd" data-a=openCart>Checkout</button></div>`;
 }
 
 function modal(items, totals) {
   if (!checkoutOpen || !items.length) return "";
   const needWa = !(user() && user().wa);
+  const pickupDate = draftDate || today();
   const waField = needWa
-    ? `<label>Nomor WhatsApp</label><input name=wa inputmode=tel required value="${esc(draftWa)}" placeholder="08xxxxxxxxxx">`
+    ? `<label for=co-wa>Nomor WhatsApp</label><input id=co-wa name=wa inputmode=tel required value="${esc(draftWa)}" placeholder="08xxxxxxxxxx">`
     : "";
   const listHtml = items
     .map(
       ({ product, qty, subtotal }) =>
-        `<div class=cart-row><div><b>${esc(product.name)}</b><small>${rp(product.price)} × ${qty} = ${rp(subtotal)}</small></div><div class=cart-qty><button type=button class="btn sec sm" data-a=cartDec data-id=${product.id} aria-label="Kurangi">−</button><span>${qty}</span><button type=button class="btn sm" data-a=cartInc data-id=${product.id} aria-label="Tambah">+</button></div></div>`,
+        `<div class=cart-row><div><b>${esc(product.name)}</b><small>${rp(product.price)} × ${qty} = ${rp(subtotal)}</small></div><div class=cart-qty><button type=button class="btn sec sm" data-a=cartDec data-id=${product.id} aria-label="Kurangi ${esc(product.name)}">−</button><span>${qty}</span><button type=button class="btn sm" data-a=cartInc data-id=${product.id} aria-label="Tambah ${esc(product.name)}">+</button></div></div>`,
     )
     .join("");
   const payNote =
     payType === "full"
-      ? `Bayar lunas sekarang <b id=due>${rp(totals.due)}</b> (tidak ada sisa saat ambil).`
+      ? `Bayar lunas sekarang <b id=due>${rp(totals.due)}</b> (tanpa sisa saat ambil).`
       : `Bayar DP 20% sekarang <b id=due>${rp(totals.due)}</b>, sisa ${rp(totals.total - totals.due)} dibayar saat ambil.`;
-  return `<div class=ov><form class=md data-f=placeOrder><div class=rowb><h3>Keranjang pesanan</h3><button type=button class="btn sec sm" style="color:var(--ink);margin:0" data-a=closeCart>+ Tambah menu</button></div><div class=cart-list>${listHtml}</div><label>Tanggal ambil</label><input type=date name=date min=${today()} value="${esc(draftDate)}" required>${waField}<label>Pilihan pembayaran</label><div class=pay-choice><button type=button class="pay-opt ${payType === "dp" ? "on" : ""}" data-a=setPay data-t=dp><b>DP 20%</b><small>${rp(totals.dp)}</small></button><button type=button class="pay-opt ${payType === "full" ? "on" : ""}" data-a=setPay data-t=full><b>Lunas 100%</b><small>${rp(totals.total)}</small></button></div><p style="margin:12px 0 0">Total belanja <b>${rp(totals.total)}</b><br>${payNote}</p><div class=pay-box><p class=pay-title>Informasi pembayaran</p><div class=pay-bank><div><b>${esc(BANK_INFO.bank)} · ${esc(BANK_INFO.number)}</b><small>a.n. ${esc(BANK_INFO.owner)}</small></div><button type=button class="btn sm" data-a=copyRek>Salin</button></div><div class=qris-wrap><img src="img/qris.svg" alt="QRIS Pembayaran Risol Yummy"><small>Scan QRIS di atas atau transfer ke rekening BCA sebelum mengirim pesanan.</small></div></div><label>Bukti pembayaran</label><input type=file name=proof accept="image/*" ${proofDataUrl ? "" : "required"}><div id=proof-preview class=proof-preview ${proofDataUrl ? "" : "hidden"}><img src="${proofDataUrl ? esc(proofDataUrl) : ""}" alt="Preview bukti pembayaran"></div><div class=g2 style="margin-top:14px"><button type=button class="btn sec" data-a=closeCart>Kembali</button><button class=btn>Kirim pesanan</button></div></form></div>`;
+  return `<div class=ov role=dialog aria-modal=true aria-labelledby=checkout-title><form class=md data-f=placeOrder><div class=rowb><h2 id=checkout-title>Keranjang pesanan</h2><button type=button class="btn sec sm" style="margin:0" data-a=closeCart>+ Tambah menu</button></div><div class=cart-list>${listHtml}</div><label for=co-date>Tanggal ambil</label><input id=co-date type=date name=date min=${today()} value="${esc(pickupDate)}" required>${waField}<label>Pilihan pembayaran</label><div class=pay-choice><button type=button class="pay-opt ${payType === "dp" ? "on" : ""}" aria-pressed="${payType === "dp"}" data-a=setPay data-t=dp><b>DP 20%</b><small>${rp(totals.dp)}</small></button><button type=button class="pay-opt ${payType === "full" ? "on" : ""}" aria-pressed="${payType === "full"}" data-a=setPay data-t=full><b>Lunas 100%</b><small>${rp(totals.total)}</small></button></div><p class=pay-summary>Total belanja <b>${rp(totals.total)}</b><br>${payNote}</p><div class=pay-box><p class=pay-title>Informasi pembayaran</p><div class=pay-bank><div><b>${esc(BANK_INFO.bank)} · ${esc(BANK_INFO.number)}</b><small>a.n. ${esc(BANK_INFO.owner)}</small></div><button type=button class="btn sm" data-a=copyRek>Salin</button></div><div class=qris-wrap><img src="img/qris.svg" alt="QRIS Pembayaran Risol Yummy" width=210 height=210><small>Scan QRIS di atas atau transfer ke rekening BCA sebelum mengirim pesanan.</small></div></div><label for=co-proof>Bukti pembayaran</label><input id=co-proof type=file name=proof accept="image/*" ${proofDataUrl ? "" : "required"}><div id=proof-preview class=proof-preview ${proofDataUrl ? "" : "hidden"}><img src="${proofDataUrl ? esc(proofDataUrl) : ""}" alt="Preview bukti pembayaran"></div><div class=g2 style="margin-top:16px"><button type=button class="btn sec" data-a=closeCart>Kembali</button><button class=btn>Kirim pesanan</button></div></form></div>`;
 }
 
 acts.cartAdd = function (d) {
@@ -145,6 +149,7 @@ acts.cartDec = function (d) {
 };
 acts.openCart = function () {
   if (!getCartItems().length) return;
+  if (!draftDate) draftDate = today();
   checkoutOpen = true;
   render();
 };

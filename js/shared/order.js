@@ -1,4 +1,5 @@
 // Dipakai bersama: buat pesanan dan render kartu pesanan.
+let confirmDpId = null;
 async function newOrder(o) {
   await apiRequest("order-create", {
     items: o.items,
@@ -50,14 +51,24 @@ function ocard(o, adm) {
   const itemText =
     o.items && o.items.length > 1
       ? `<ul class=order-items>${o.items.map((it) => `<li>${esc(it.name)} × ${it.qty}</li>`).join("")}</ul>`
-      : `${esc(o.product)} × ${o.qty}<br>`;
+      : `<strong>${esc(o.product)}</strong> × ${o.qty}<br>`;
   const paySummary = full
     ? `Total ${rp(o.total)} (Lunas 100%)`
-    : `Total ${rp(o.total)}, DP 20% ${rp(o.dp)}`;
+    : `Total ${rp(o.total)} · DP 20% ${rp(o.dp)}`;
   const actionBtn = !o.dpPaid
     ? adm
-      ? `<button class="btn gd" data-a=dp data-id=${o.id}>${full ? "Tandai lunas" : "Tandai DP lunas"}</button>`
+      ? confirmDpId === o.id
+        ? `<div class=confirm-bar><p>Pastikan transfer ${full ? rp(o.total) : rp(o.dp)} sudah masuk ke rekening.</p><div class=g2><button type=button class="btn gd" data-a=dp data-id=${o.id}>Ya, sudah masuk</button><button type=button class="btn sec" data-a=nodp>Batal</button></div></div>`
+        : `<button type=button class="btn gd" data-a=askdp data-id=${o.id}>${full ? "Konfirmasi lunas" : "Konfirmasi DP lunas"}</button>`
       : `<a class="btn gd" target=_blank rel=noopener href="${waLink(o)}">Konfirmasi lewat WhatsApp</a>`
     : "";
-  return `<div class=card><div class=rowb><b>#${o.id} ${esc(o.name)}</b>${dpb(o)}</div><div class=mu>${itemText}Ambil tanggal ${o.date}${adm ? `<br>WhatsApp ${esc(o.wa)}` : ""}<br>${paySummary}</div>${stepper(o)}${proof}${actionBtn}</div>`;
+  return `<article class=card><div class=rowb><b>#${o.id} ${esc(o.name)}</b>${dpb(o)}</div><div class=order-meta>${itemText}Ambil ${fmtDate(o.date)}${adm ? `<br>WhatsApp: ${esc(o.wa)}` : ""}<br>${paySummary}</div>${stepper(o)}${proof}${actionBtn}</article>`;
 }
+acts.askdp = function (d) {
+  confirmDpId = +d.id;
+  render();
+};
+acts.nodp = function () {
+  confirmDpId = null;
+  render();
+};

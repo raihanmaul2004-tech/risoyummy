@@ -31,11 +31,11 @@ const GOOGLE_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden
 function authHTML() {
   const googleBtn = `<div class=auth-sep>atau</div><button type=button class="btn google" data-a=googleLogin ${googleLoading ? "disabled" : ""}>${GOOGLE_ICON}<span>${googleLoading ? "Menghubungkan Google..." : "Masuk dengan Google"}</span></button>`;
   return (
-    `<div class=auth-wrap><div class=auth><div class=auth-head><span class=brand>Risol Yummy</span><p class=mu>Risol buatan rumah. Pesan lewat HP, pantau lewat web.</p></div><div class=tabs><button data-a=tab data-m=masuk class="${mode === "masuk" ? "on" : ""}">Masuk</button><button data-a=tab data-m=daftar class="${mode === "daftar" ? "on" : ""}">Daftar</button></div>${err ? `<div class=err role=alert>${esc(err)}</div>` : ""}` +
+    `<main class=auth-wrap><section class=auth aria-label="Autentikasi akun"><div class=auth-head><h1 class=brand>Risol Yummy</h1><p class=mu>Risol buatan rumah. Pesan lewat HP, pantau status pesanan di web.</p></div><div class=tabs role=tablist><button type=button role=tab aria-selected="${mode === "masuk"}" data-a=tab data-m=masuk class="${mode === "masuk" ? "on" : ""}">Masuk</button><button type=button role=tab aria-selected="${mode === "daftar"}" data-a=tab data-m=daftar class="${mode === "daftar" ? "on" : ""}">Daftar</button></div>${err ? `<div class=err role=alert>${esc(err)}</div>` : ""}` +
     (mode === "masuk"
-      ? `<form data-f=login><label>Username</label><input name=username required autocapitalize=none><label>Password</label><input type=password name=password required><button class=btn style="margin-top:16px">Masuk</button></form>${googleBtn}`
-      : `<form data-f=register><label>Nama lengkap</label><input name=name required><label>Nomor WhatsApp</label><input name=wa inputmode=tel required placeholder="08xxxxxxxxxx"><label>Username</label><input name=username required minlength=3 autocapitalize=none><label>Password</label><input type=password name=password required minlength=8><button class=btn style="margin-top:16px">Daftar sekarang</button></form>${googleBtn}`) +
-    `</div></div>`
+      ? `<form data-f=login><label for=login-u>Username</label><input id=login-u name=username required autocapitalize=none autocomplete=username><label for=login-p>Password</label><input id=login-p type=password name=password required autocomplete=current-password><button class=btn style="margin-top:16px">Masuk</button></form>${googleBtn}`
+      : `<form data-f=register><label for=reg-n>Nama lengkap</label><input id=reg-n name=name required autocomplete=name><label for=reg-wa>Nomor WhatsApp</label><input id=reg-wa name=wa inputmode=tel required autocomplete=tel placeholder="08xxxxxxxxxx"><label for=reg-u>Username</label><input id=reg-u name=username required minlength=3 autocapitalize=none autocomplete=username><label for=reg-p>Password (minimal 8 karakter)</label><input id=reg-p type=password name=password required minlength=8 autocomplete=new-password><button class=btn style="margin-top:16px">Daftar sekarang</button></form>${googleBtn}`) +
+    `</section></main>`
   );
 }
 acts.tab = function (d) {

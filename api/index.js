@@ -140,7 +140,7 @@ async function getPool() {
       connectionLimit: 2,
       maxIdle: 2,
       idleTimeout: 60000,
-      connectTimeout: 2000,
+      connectTimeout: 8000,
       enableKeepAlive: true,
       ssl: process.env.DB_SSL === 'true'
         ? { minVersion: 'TLSv1.2', rejectUnauthorized: true }

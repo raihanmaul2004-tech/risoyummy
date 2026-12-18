@@ -4,71 +4,76 @@
   align-items: center;
   justify-content: center;
   padding: 24px 16px;
-  background:
-    radial-gradient(circle at 10% 12%, #e8f0e6 0, transparent 28%),
-    radial-gradient(circle at 92% 84%, #f7e8df 0, transparent 24%),
-    var(--bg);
+  background: var(--bg);
 }
 .auth {
   width: 100%;
-  max-width: 400px;
-  padding: 28px;
+  max-width: 410px;
+  padding: 28px 24px;
   border: 1px solid var(--ln);
-  border-radius: 22px;
+  border-radius: 20px;
   background: var(--sf);
-  box-shadow: 0 18px 50px #26342d12;
+  box-shadow: 0 16px 40px #1f2d2612;
 }
 .auth-head {
   text-align: center;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 .auth .brand {
-  font-size: 34px;
-  color: var(--ac);
+  display: block;
+  font-size: 30px;
+  color: var(--pri);
 }
 .auth-head .mu {
   margin: 6px 0 0;
+  font-size: 14px;
 }
 .tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
   margin: 16px 0;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--sf-sub);
 }
 .tabs button {
   min-height: 44px;
   border: 0;
-  border-radius: 12px;
-  background: #f0f3f0;
-  color: var(--ink);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--mu);
   font:
     700 15px "DM Sans",
     sans-serif;
-  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.tabs button:hover {
+  color: var(--ink);
 }
 .tabs button.on {
   background: var(--pri);
   color: var(--pi);
 }
 .auth form:not(.md) {
-  padding: 18px;
-  border: 1px solid var(--ln);
-  border-radius: 16px;
-  background: #fcfdfb;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 .err {
   background: var(--bdb);
   color: var(--bd);
   padding: 10px 12px;
   border-radius: 10px;
+  font-size: 14px;
   font-weight: 700;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 .auth-sep {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 14px 0;
+  margin: 16px 0;
   color: var(--mu);
   font-size: 12px;
   font-weight: 700;
@@ -91,9 +96,8 @@
   color: var(--ink);
   border: 1.5px solid var(--ln);
 }
-.btn.google:hover {
-  background: #f5f7f5;
-  box-shadow: 0 5px 14px #26342d12;
+.btn.google:hover:not(:disabled) {
+  background: var(--sf-sub);
 }
 .btn.google:disabled {
   opacity: 0.65;

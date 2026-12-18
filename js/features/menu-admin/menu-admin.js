@@ -2,13 +2,18 @@
 let delId = null;
 VIEWS.menu = function () {
   return (
-    `<h2>Atur menu</h2><form class=card data-f=addProduct><label>Nama menu</label><input name=name required><label>Harga (Rp)</label><input type=number name=price min=1 required><label>Kategori</label><input name=cat required placeholder="Favorit, Tradisional, Manis"><label>Deskripsi singkat</label><textarea name=desc rows=2></textarea><button class=btn style="margin-top:14px">Tambah menu</button></form><form class=card data-f=setWA><label>Nomor WhatsApp toko (08... atau 62...)</label><input name=wa value="${esc(db.wa)}" inputmode=tel required><button class="btn sec">Simpan nomor</button></form><h3>Ganti password admin</h3><form class=card data-f=changePassword><label>Password saat ini</label><input type=password name=currentPassword required><label>Password baru (minimal 8 karakter)</label><input type=password name=newPassword minlength=8 required><label>Ulangi password baru</label><input type=password name=confirmPassword minlength=8 required><button class="btn sec">Ganti password</button></form><h3 style="margin:16px 0 8px">Menu saat ini</h3>` +
+    `<div class=page-head><h1>Atur menu & toko</h1><p class=mu>Kelola daftar menu, nomor WhatsApp konfirmasi, dan keamanan akun admin.</p></div>` +
+    `<form class=card data-f=addProduct><h3>Tambah menu baru</h3><div class=g2 style="margin-top:10px"><div><label for=m-name>Nama menu</label><input id=m-name name=name required></div><div><label for=m-price>Harga (Rp)</label><input id=m-price type=number name=price min=1 required></div></div><label for=m-cat>Kategori</label><input id=m-cat name=cat required placeholder="Favorit, Tradisional, Manis"><label for=m-desc>Deskripsi singkat</label><textarea id=m-desc name=desc rows=2></textarea><button class=btn style="margin-top:14px">Tambah menu</button></form>` +
+    `<div class=section-head><h2>Menu saat ini</h2><small>${db.products.length} menu</small></div>` +
     (db.products
       .map(
         (p) =>
-          `<div class=card><div class=rowb><div><b>${esc(p.name)}</b><br><span class=mu>${rp(p.price)}, ${esc(p.cat)}</span></div>${delId === p.id ? `<div style="display:flex;gap:6px"><button class="btn dn sm" style="background:var(--bdb);color:var(--bd);margin:0" data-a=del data-id=${p.id}>Ya, hapus</button><button class="btn sec sm" style="color:var(--ink);margin:0" data-a=no>Batal</button></div>` : `<button class="btn dn sm" style="background:var(--bdb);color:var(--bd);margin:0" data-a=askdel data-id=${p.id}>Hapus</button>`}</div></div>`,
+          `<div class=card><div class=rowb><div><b>${esc(p.name)}</b><br><span class=mu>${rp(p.price)} · ${esc(p.cat)}</span></div>${delId === p.id ? `<div class=btn-row><button type=button class="btn dn sm" data-a=del data-id=${p.id}>Ya, hapus</button><button type=button class="btn sec sm" data-a=no>Batal</button></div>` : `<button type=button class="btn dn sm" data-a=askdel data-id=${p.id}>Hapus</button>`}</div></div>`,
       )
-      .join("") || empty("Menu kosong."))
+      .join("") || empty("Menu masih kosong.")) +
+    `<div class=section-head><h2>Pengaturan toko</h2></div>` +
+    `<details class="card fold"><summary>Nomor WhatsApp toko (${esc(db.wa)})</summary><form data-f=setWA><label for=s-wa>Nomor WhatsApp toko (08... atau 62...)</label><input id=s-wa name=wa value="${esc(db.wa)}" inputmode=tel required><button class="btn sec" style="margin-top:12px">Simpan nomor</button></form></details>` +
+    `<details class="card fold"><summary>Ganti password admin</summary><form data-f=changePassword><label for=pw-cur>Password saat ini</label><input id=pw-cur type=password name=currentPassword required autocomplete=current-password><label for=pw-new>Password baru (minimal 8 karakter)</label><input id=pw-new type=password name=newPassword minlength=8 required autocomplete=new-password><label for=pw-cnf>Ulangi password baru</label><input id=pw-cnf type=password name=confirmPassword minlength=8 required autocomplete=new-password><button class="btn sec" style="margin-top:12px">Ganti password</button></form></details>`
   );
 };
 forms.addProduct = async function (f) {

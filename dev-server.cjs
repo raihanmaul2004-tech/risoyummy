@@ -4,6 +4,17 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+
+// Muat .env lokal jika ada (sebelum api/index.js membaca process.env)
+const envPath = path.join(__dirname, '.env');
+if (fs.existsSync(envPath)) {
+  for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+    const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(line);
+    if (!m || process.env[m[1]]) continue;
+    process.env[m[1]] = m[2].replace(/^['"]|['"]$/g, '');
+  }
+}
+
 const handler = require('./api/index.js');
 
 const ROOT = __dirname;

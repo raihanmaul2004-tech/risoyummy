@@ -1,12 +1,8 @@
 {
-  "projectId": "exalted-client-fdrm3",
-  "appId": "1:703218010874:web:5a78e25eee02b42d015743",
-  "apiKey": "AIzaSyDUH4XXGsdLCI1I4-hzsZUsgSqasUtLtgs",
-  "authDomain": "exalted-client-fdrm3.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-risolyummyapp-ac2634f0-d6fd-4e48-843b-0e650c8db082",
-  "storageBucket": "exalted-client-fdrm3.firebasestorage.app",
-  "messagingSenderId": "703218010874",
-  "measurementId": "",
-  "oAuthClientId": "703218010874-vfeds8mmmtv76dr646tbhke6hu2m2irl.apps.googleusercontent.com",
-  "recaptchaSiteKey": ""
+  "projectId": "risol-yummy",
+  "appId": "1:869106390724:web:7b3cf2854a33c7a36c9b91",
+  "apiKey": "AIzaSyCbKIJPPVEljjslVd7sQK5rzCIAx996qZg",
+  "authDomain": "risol-yummy.firebaseapp.com",
+  "storageBucket": "risol-yummy.firebasestorage.app",
+  "messagingSenderId": "869106390724"
 }
