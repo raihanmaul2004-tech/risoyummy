@@ -464,6 +464,53 @@ input[type="file"] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
+.cat-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.cat-tabs button {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--ln);
+  border-radius: 99px;
+  background: var(--sf);
+  color: var(--mu);
+  font: 700 14px "DM Sans", sans-serif;
+}
+.cat-tabs button:hover {
+  border-color: var(--pri);
+  color: var(--ink);
+}
+.cat-tabs button.on {
+  background: var(--pri);
+  border-color: var(--pri);
+  color: var(--pi);
+}
+.qty-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.qty-quick button {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--ln);
+  border-radius: 9px;
+  background: var(--sf-sub);
+  color: var(--pri);
+  font: 700 13px "DM Sans", sans-serif;
+}
+.qty-quick button:hover {
+  background: var(--okb);
+  border-color: var(--pri);
+}
+.badge.pkg {
+  background: var(--wnb);
+  color: var(--wn);
+}
 .product-card {
   display: flex;
   flex-direction: column;
