@@ -110,7 +110,7 @@ VIEWS.katalog = function () {
         const quickRow = !pkg
           ? `<div class=qty-quick aria-label="Tambah jumlah cepat ${esc(p.name)}"><button type=button data-a=cartAddN data-id=${p.id} data-n=5>+5 pcs</button><button type=button data-a=cartAddN data-id=${p.id} data-n=10>+10 pcs</button><button type=button data-a=cartAddN data-id=${p.id} data-n=20>+20 pcs</button></div>`
           : "";
-        return `<article class="card product-card"><div class=product-photo><img src="${productImage(p)}" alt="${esc(p.name)}" width=400 height=250 ${imgAttrs} referrerpolicy="no-referrer"><span class="badge${pkg ? " pkg" : ""}">${esc(p.cat)}</span></div><div class=product-info><h3>${esc(p.name)}</h3><p class=mu>${esc(p.desc)}</p><div class=product-buy><b class=price>${rp(p.price)}${pkg ? "" : ""}</b>${ctrl}</div>${quickRow}</div></article>`;
+        return `<article class="card product-card"><div class=product-photo><img src="${productImage(p)}" alt="${esc(p.name)}" width=400 height=250 ${imgAttrs} referrerpolicy="no-referrer"><span class="badge${pkg ? " pkg" : ""}">${esc(p.cat)}</span></div><div class=product-info><h3>${esc(p.name)}</h3><p class=mu>${esc(p.desc)}</p><div class=product-buy><b class=price>${rp(p.price)} <small>/ ${unitOf(p)}</small></b>${ctrl}</div>${quickRow}</div></article>`;
       })
       .join("") || empty("Menu belum tersedia.")) +
     `</div></section>` +

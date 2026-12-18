@@ -28,6 +28,11 @@
   color: var(--pri);
   white-space: nowrap;
 }
+.price small {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mu);
+}
 .btn {
   display: inline-flex;
   align-items: center;
