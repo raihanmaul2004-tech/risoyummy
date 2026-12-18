@@ -8,17 +8,54 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { initializeApp, getApps, getApp } = require('firebase-admin/app');
-const { getAuth } = require('firebase-admin/auth');
 
-let fbAuth = null;
-function getFirebaseAdminAuth() {
-  if (fbAuth) return fbAuth;
+const FB_CERTS_URL = 'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
+let fbProjectId = null;
+let fbCertsCache = { certs: null, expiresAt: 0 };
+
+function getFirebaseProjectId() {
+  if (fbProjectId) return fbProjectId;
   const cfgPath = path.join(__dirname, '..', 'firebase-applet-config.json');
-  const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
-  const app = getApps().length ? getApp() : initializeApp({ projectId: cfg.projectId });
-  fbAuth = getAuth(app);
-  return fbAuth;
+  fbProjectId = JSON.parse(fs.readFileSync(cfgPath, 'utf8')).projectId;
+  return fbProjectId;
+}
+
+async function getFirebaseCerts() {
+  if (fbCertsCache.certs && Date.now() < fbCertsCache.expiresAt) return fbCertsCache.certs;
+  const res = await fetch(FB_CERTS_URL);
+  if (!res.ok) throw new Error('Gagal mengambil sertifikat publik Google.');
+  const cc = String(res.headers.get('cache-control') || '');
+  const m = /max-age=(\d+)/i.exec(cc);
+  const ttlMs = (m ? Number(m[1]) : 3600) * 1000;
+  const certs = await res.json();
+  fbCertsCache = { certs, expiresAt: Date.now() + ttlMs };
+  return certs;
+}
+
+async function verifyFirebaseIdToken(idToken) {
+  const parts = String(idToken || '').split('.');
+  if (parts.length !== 3) throw new Error('Format token tidak valid.');
+  const header = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
+  const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+  if (header.alg !== 'RS256' || !header.kid) throw new Error('Header token tidak valid.');
+  const certs = await getFirebaseCerts();
+  const pem = certs[header.kid];
+  if (!pem) throw new Error('Kunci verifikasi token tidak ditemukan.');
+  const ok = crypto.verify(
+    'RSA-SHA256',
+    Buffer.from(`${parts[0]}.${parts[1]}`),
+    pem,
+    Buffer.from(parts[2], 'base64url'),
+  );
+  if (!ok) throw new Error('Tanda tangan token tidak valid.');
+  const projectId = getFirebaseProjectId();
+  const now = Math.floor(Date.now() / 1000);
+  if (payload.aud !== projectId) throw new Error('Audience token tidak cocok.');
+  if (payload.iss !== `https://securetoken.google.com/${projectId}`) throw new Error('Issuer token tidak cocok.');
+  if (!payload.sub || typeof payload.sub !== 'string') throw new Error('Subject token kosong.');
+  if (!Number.isFinite(payload.exp) || payload.exp <= now) throw new Error('Token sudah kedaluwarsa.');
+  if (!Number.isFinite(payload.iat) || payload.iat > now + 300) throw new Error('Waktu terbit token tidak valid.');
+  return { uid: payload.sub, email: payload.email || '', name: payload.name || '' };
 }
 
 const COOKIE = 'ry_session';
@@ -550,7 +587,7 @@ module.exports = async function handler(req, res) {
 
       let decoded;
       try {
-        decoded = await getFirebaseAdminAuth().verifyIdToken(idToken);
+        decoded = await verifyFirebaseIdToken(idToken);
       } catch (err) {
         console.warn('[Auth] verifyIdToken failed:', err && err.message);
         fail(401, 'Sesi Google tidak valid atau kedaluwarsa.');
